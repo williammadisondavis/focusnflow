@@ -28,6 +28,10 @@ async function main() {
   }
   await createCampusService(db).seedCampusDemo({uid: 'demo-student-1',
     token: {email: 'student1@example.com', email_verified: true}});
+  const owner = {uid: 'demo-student-1', token: {email: 'student1@example.com', email_verified: true}};
+  const service = createCampusService(db);
+  const {groupId} = await service.createGroup(owner, {name: 'CS101 Study Group', courseId: 'cs101', capacity: 2});
+  await service.joinGroup({uid: 'demo-student-2', token: {email: 'student2@example.com', email_verified: true}}, {groupId});
   console.log('Local demo ready. Accounts: student1@example.com through student3@example.com.');
   console.log('Local-only password: FocusDemo123! Student 1 can publish simulated occupancy.');
 }

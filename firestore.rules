@@ -67,11 +67,40 @@ service cloud.firestore {
     match /groups/{groupId} {
       allow read: if campus();
       allow write: if false;
+      match /messages/{messageId} {
+        allow read: if memberOf(groupId);
+        allow create: if memberOf(groupId) &&
+          request.resource.data.keys().hasAll(['senderId', 'text', 'createdAt', 'deletedAt', 'clientRequestId']) &&
+          request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt', 'deletedAt', 'clientRequestId']) &&
+          request.resource.data.senderId == request.auth.uid &&
+          request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
+          request.resource.data.text.matches('(?s).*\\S.*') &&
+          request.resource.data.createdAt == request.time && request.resource.data.deletedAt == null &&
+          request.resource.data.clientRequestId == messageId;
+        allow update: if memberOf(groupId) && resource.data.senderId == request.auth.uid &&
+          resource.data.deletedAt == null && request.resource.data.text == '' &&
+          request.resource.data.deletedAt == request.time &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deletedAt']);
+        allow delete: if false;
+      }
+      match /sessions/{sessionId} {
+        allow read: if memberOf(groupId);
+        allow write: if false;
+      }
       match /members/{uid} {
         allow get: if campus() && (uid == request.auth.uid || memberOf(groupId));
         allow list: if memberOf(groupId);
         allow write: if false;
       }
+    }
+
+    match /users/{uid}/bookings/{bookingId} {
+      allow read: if campus() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /notifications/{notificationId} {
+      allow read: if campus() && resource.data.recipientUid == request.auth.uid;
+      allow write: if false;
     }
 
     // Features not yet delivered remain inaccessible to clients.

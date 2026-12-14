@@ -53,3 +53,4 @@ __pycache__/
 firestore-debug.log
 ui-debug.log
 firebase-debug*.log
+.local-data/

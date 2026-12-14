@@ -1,0 +1,2 @@
+Preparation checks: 2 time-validation tests passed; server JavaScript syntax checks passed; index helper repeat-run checks passed.
+Flutter, Firestore rules, full backend and device checks are pending on the project Mac.

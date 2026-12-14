@@ -1,3 +1,4 @@
+const {prepareMemberCleanup} = require('./study_service.cjs');
 const {createHash} = require('node:crypto');
 const {FieldValue, Timestamp} = require('firebase-admin/firestore');
 const {HttpsError} = require('firebase-functions/v2/https');
@@ -130,6 +131,8 @@ function createCampusService(db) {
       if (!self && state.ownerId !== uid) fail('permission-denied', 'Only the group owner can remove members.');
       if (target === state.ownerId) fail('failed-precondition', 'The owner must stay in the group.');
       if (!member.exists) return {removed: false};
+      const cleanup = await prepareMemberCleanup(db, tx, target, group.id, Math.max(1, state.memberCount - 1));
+      cleanup();
       tx.delete(member.ref);
       tx.update(group, {memberCount: Math.max(1, state.memberCount - 1)});
       return {removed: true};

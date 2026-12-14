@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../backend/app_backend.dart';
 import '../backend/campus_api.dart';
 import '../profile/preferences.dart';
+import '../study/group_workspace.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key, required this.uid});
@@ -205,6 +206,20 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   const Text('Membership could not be checked.'),
                 if (member)
                   Text(owner ? 'Your role: owner' : 'Your role: member'),
+                if (member)
+                  FilledButton(
+                    onPressed: _busy
+                        ? null
+                        : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (context) => GroupWorkspace(
+                                groupId: group.id,
+                                uid: widget.uid,
+                              ),
+                            ),
+                          ),
+                    child: const Text('Open study group'),
+                  ),
                 if (member)
                   OutlinedButton(
                     onPressed: _busy
