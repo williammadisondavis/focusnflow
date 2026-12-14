@@ -83,6 +83,10 @@ service cloud.firestore {
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deletedAt']);
         allow delete: if false;
       }
+      match /timer/{timerId} {
+        allow read: if memberOf(groupId);
+        allow write: if false;
+      }
       match /sessions/{sessionId} {
         allow read: if memberOf(groupId);
         allow write: if false;
@@ -101,6 +105,33 @@ service cloud.firestore {
     match /notifications/{notificationId} {
       allow read: if campus() && resource.data.recipientUid == request.auth.uid;
       allow write: if false;
+    }
+
+    match /users/{uid}/tasks/{taskId} {
+      allow read, delete: if campus() && request.auth.uid == uid;
+      allow create, update: if campus() && request.auth.uid == uid &&
+        request.resource.data.keys().hasAll(['courseId','title','minutes','dueAt','completed','updatedAt']) &&
+        request.resource.data.keys().hasOnly(['courseId','title','minutes','dueAt','completed','updatedAt']) &&
+        request.resource.data.courseId in ['cs101','cs201','cs301'] && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 80 &&
+        request.resource.data.minutes is int && request.resource.data.minutes >= 15 && request.resource.data.minutes <= 180 &&
+        request.resource.data.dueAt is timestamp && request.resource.data.completed is bool && request.resource.data.updatedAt == request.time;
+    }
+    match /users/{uid}/plans/{planId} {
+      allow read, delete: if campus() && request.auth.uid == uid;
+      allow create, update: if campus() && request.auth.uid == uid && planId == 'current' &&
+        request.resource.data.keys().hasAll(['generatedAt','dailyLimit','method','assignments']) &&
+        request.resource.data.keys().hasOnly(['generatedAt','dailyLimit','method','assignments']) &&
+        request.resource.data.generatedAt == request.time && request.resource.data.dailyLimit is int &&
+        request.resource.data.dailyLimit >= 60 && request.resource.data.dailyLimit <= 240 &&
+        request.resource.data.method == 'least-slack-balanced' && request.resource.data.assignments is list &&
+        request.resource.data.assignments.size() <= 20;
+    }
+
+    match /users/{uid}/devices/{deviceId} {
+      allow read, delete: if campus() && request.auth.uid == uid;
+      allow create, update: if campus() && request.auth.uid == uid &&
+        request.resource.data.keys().hasAll(['token','updatedAt']) && request.resource.data.keys().hasOnly(['token','updatedAt']) &&
+        request.resource.data.token is string && request.resource.data.token.size() > 10 && request.resource.data.token.size() <= 4096 && request.resource.data.updatedAt == request.time;
     }
 
     // Features not yet delivered remain inaccessible to clients.

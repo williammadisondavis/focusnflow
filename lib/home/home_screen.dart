@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../auth/auth_repository.dart';
@@ -5,6 +6,10 @@ import '../backend/app_backend.dart';
 import '../profile/preferences_screen.dart';
 import '../rooms/rooms_screen.dart';
 import '../groups/groups_screen.dart';
+import '../planner/planner_screen.dart';
+import '../profile/service_settings.dart';
+import '../services/live_services.dart';
+import '../study/group_workspace.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -21,6 +26,64 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  LiveSession? _live;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.enablePreferences && !AppBackend.local) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _live = LiveSession(
+            widget.account.uid,
+            onNotice: _notice,
+            onOpen: _openPushGroup,
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _live?.dispose();
+    super.dispose();
+  }
+
+  void _notice(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _openPushGroup(String groupId, int tab) async {
+    try {
+      final membership = await AppBackend.firestore
+          .doc('groups/$groupId/members/${widget.account.uid}')
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 10));
+      if (!membership.exists) {
+        _notice('You no longer have access to that group.');
+        return;
+      }
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => GroupWorkspace(
+              groupId: groupId,
+              uid: widget.account.uid,
+              initialTab: tab,
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      _notice(
+        'Could not verify notification access. Reconnect and open the group manually.',
+      );
+    }
+  }
+
   int _selectedIndex = 0;
   bool _busy = false;
   String? _error;
@@ -53,6 +116,8 @@ class _HomeScreenState extends State<HomeScreen> {
       body = RoomsScreen(uid: widget.account.uid);
     } else if (widget.enablePreferences && _selectedIndex == 2) {
       body = GroupsScreen(uid: widget.account.uid);
+    } else if (widget.enablePreferences && _selectedIndex == 3) {
+      body = PlannerScreen(uid: widget.account.uid);
     } else {
       final title = [
         'Home',
@@ -100,6 +165,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Text('Sign out'),
             ),
           ],
+          if (_selectedIndex == 4 && widget.enablePreferences)
+            ServiceSettings(uid: widget.account.uid),
           const SizedBox(height: 24),
           Card(
             child: Padding(

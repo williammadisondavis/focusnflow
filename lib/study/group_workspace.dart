@@ -4,9 +4,16 @@ import 'package:flutter/material.dart';
 import '../backend/app_backend.dart';
 import 'messages_screen.dart';
 import 'sessions_screen.dart';
+import '../timer/timer_screen.dart';
 
 class GroupWorkspace extends StatelessWidget {
-  const GroupWorkspace({super.key, required this.groupId, required this.uid});
+  const GroupWorkspace({
+    super.key,
+    required this.groupId,
+    required this.uid,
+    this.initialTab = 0,
+  });
+  final int initialTab;
   final String groupId;
   final String uid;
   @override
@@ -31,7 +38,8 @@ class GroupWorkspace extends StatelessWidget {
           );
         }
         return DefaultTabController(
-          length: 3,
+          initialIndex: initialTab,
+          length: 4,
           child: Scaffold(
             appBar: AppBar(
               title: const Text('Study group'),
@@ -39,6 +47,7 @@ class GroupWorkspace extends StatelessWidget {
                 tabs: [
                   Tab(text: 'Chat'),
                   Tab(text: 'Sessions'),
+                  Tab(text: 'Timer'),
                   Tab(text: 'Alerts'),
                 ],
               ),
@@ -49,6 +58,10 @@ class GroupWorkspace extends StatelessWidget {
                 SessionsScreen(
                   groupId: groupId,
                   uid: uid,
+                  owner: membership.data!.data()?['role'] == 'owner',
+                ),
+                TimerScreen(
+                  groupId: groupId,
                   owner: membership.data!.data()?['role'] == 'owner',
                 ),
                 GroupAlerts(groupId: groupId, uid: uid),

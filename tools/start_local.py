@@ -4,7 +4,7 @@ import subprocess
 
 root = Path(__file__).resolve().parent.parent
 command = ['firebase', 'emulators:start', '--config', 'firebase.local.json',
-           '--project', 'demo-focusnflow', '--only', 'auth,firestore,functions',
+           '--project', 'demo-focusnflow', '--only', 'auth,firestore,functions,storage',
            '--export-on-exit', '.local-data']
 if (root / '.local-data/firebase-export-metadata.json').exists():
     command += ['--import', '.local-data']

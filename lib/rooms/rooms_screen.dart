@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../backend/app_backend.dart';
 import '../backend/campus_api.dart';
 import 'room_status.dart';
+import '../services/live_services.dart';
 
 class RoomsScreen extends StatefulWidget {
   const RoomsScreen({super.key, required this.uid});
@@ -188,6 +189,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
   }
 
   void _open(QueryDocumentSnapshot<Map<String, dynamic>> room, bool publisher) {
+    LiveServices.event('room_view');
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => RoomDetails(

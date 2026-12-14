@@ -1,0 +1,223 @@
+[
+  {
+    "id": "A1_Normal",
+    "start": "2026-12-01T00:00:00Z",
+    "dailyLimit": 120,
+    "expectInvalid": false,
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "t1",
+        "minutes": 30,
+        "dueAt": "2026-12-02T18:00:00Z"
+      },
+      {
+        "id": "t2",
+        "title": "t2",
+        "minutes": 45,
+        "dueAt": "2026-12-03T18:00:00Z"
+      },
+      {
+        "id": "t3",
+        "title": "t3",
+        "minutes": 60,
+        "dueAt": "2026-12-04T18:00:00Z"
+      },
+      {
+        "id": "t4",
+        "title": "t4",
+        "minutes": 90,
+        "dueAt": "2026-12-05T18:00:00Z"
+      }
+    ],
+    "blocks": [
+      {
+        "start": "2026-12-01T09:00:00Z",
+        "end": "2026-12-01T11:00:00Z"
+      },
+      {
+        "start": "2026-12-02T09:00:00Z",
+        "end": "2026-12-02T11:00:00Z"
+      },
+      {
+        "start": "2026-12-03T09:00:00Z",
+        "end": "2026-12-03T11:00:00Z"
+      },
+      {
+        "start": "2026-12-04T09:00:00Z",
+        "end": "2026-12-04T11:00:00Z"
+      },
+      {
+        "start": "2026-12-05T09:00:00Z",
+        "end": "2026-12-05T11:00:00Z"
+      },
+      {
+        "start": "2026-12-06T09:00:00Z",
+        "end": "2026-12-06T11:00:00Z"
+      },
+      {
+        "start": "2026-12-07T09:00:00Z",
+        "end": "2026-12-07T11:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "A2_ExactBoundary",
+    "start": "2026-12-01T00:00:00Z",
+    "dailyLimit": 120,
+    "expectInvalid": false,
+    "tasks": [
+      {
+        "id": "exact",
+        "title": "exact",
+        "minutes": 60,
+        "dueAt": "2026-12-01T10:00:00Z"
+      }
+    ],
+    "blocks": [
+      {
+        "start": "2026-12-01T09:00:00Z",
+        "end": "2026-12-01T10:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "A3_Overload",
+    "start": "2026-12-01T00:00:00Z",
+    "dailyLimit": 120,
+    "expectInvalid": false,
+    "tasks": [
+      {
+        "id": "over0",
+        "title": "over0",
+        "minutes": 60,
+        "dueAt": "2026-12-01T18:00:00Z"
+      },
+      {
+        "id": "over1",
+        "title": "over1",
+        "minutes": 60,
+        "dueAt": "2026-12-01T18:00:00Z"
+      },
+      {
+        "id": "over2",
+        "title": "over2",
+        "minutes": 60,
+        "dueAt": "2026-12-01T18:00:00Z"
+      }
+    ],
+    "blocks": [
+      {
+        "start": "2026-12-01T09:00:00Z",
+        "end": "2026-12-01T10:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "A4_OverlappingBlocks",
+    "start": "2026-12-01T00:00:00Z",
+    "dailyLimit": 120,
+    "expectInvalid": false,
+    "tasks": [
+      {
+        "id": "long",
+        "title": "long",
+        "minutes": 60,
+        "dueAt": "2026-12-01T18:00:00Z"
+      },
+      {
+        "id": "short",
+        "title": "short",
+        "minutes": 30,
+        "dueAt": "2026-12-01T18:00:00Z"
+      }
+    ],
+    "blocks": [
+      {
+        "start": "2026-12-01T10:00:00Z",
+        "end": "2026-12-01T11:00:00Z"
+      },
+      {
+        "start": "2026-12-01T10:30:00Z",
+        "end": "2026-12-01T11:30:00Z"
+      }
+    ]
+  },
+  {
+    "id": "A5_Invalid",
+    "start": "2026-12-01T00:00:00Z",
+    "dailyLimit": 120,
+    "expectInvalid": true,
+    "tasks": [
+      {
+        "id": "missing",
+        "title": "Missing deadline",
+        "minutes": 0
+      }
+    ],
+    "blocks": [
+      {
+        "start": "2026-12-01T11:00:00Z",
+        "end": "2026-12-01T10:00:00Z"
+      }
+    ]
+  },
+  {
+    "id": "A6_Balance",
+    "start": "2026-12-01T00:00:00Z",
+    "dailyLimit": 120,
+    "expectInvalid": false,
+    "tasks": [
+      {
+        "id": "b0",
+        "title": "b0",
+        "minutes": 30,
+        "dueAt": "2026-12-03T18:00:00Z"
+      },
+      {
+        "id": "b1",
+        "title": "b1",
+        "minutes": 30,
+        "dueAt": "2026-12-03T18:00:00Z"
+      },
+      {
+        "id": "b2",
+        "title": "b2",
+        "minutes": 30,
+        "dueAt": "2026-12-03T18:00:00Z"
+      },
+      {
+        "id": "b3",
+        "title": "b3",
+        "minutes": 30,
+        "dueAt": "2026-12-03T18:00:00Z"
+      },
+      {
+        "id": "b4",
+        "title": "b4",
+        "minutes": 30,
+        "dueAt": "2026-12-03T18:00:00Z"
+      },
+      {
+        "id": "b5",
+        "title": "b5",
+        "minutes": 30,
+        "dueAt": "2026-12-03T18:00:00Z"
+      }
+    ],
+    "blocks": [
+      {
+        "start": "2026-12-01T09:00:00Z",
+        "end": "2026-12-01T11:00:00Z"
+      },
+      {
+        "start": "2026-12-02T09:00:00Z",
+        "end": "2026-12-02T11:00:00Z"
+      },
+      {
+        "start": "2026-12-03T09:00:00Z",
+        "end": "2026-12-03T11:00:00Z"
+      }
+    ]
+  }
+]

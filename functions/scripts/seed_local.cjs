@@ -32,6 +32,15 @@ async function main() {
   const service = createCampusService(db);
   const {groupId} = await service.createGroup(owner, {name: 'CS101 Study Group', courseId: 'cs101', capacity: 2});
   await service.joinGroup({uid: 'demo-student-2', token: {email: 'student2@example.com', email_verified: true}}, {groupId});
+  const now = new Date();
+  for (const uid of ['demo-student-1','demo-student-2']) {
+    for (let n=1;n<=3;n++) {
+      const ref=db.doc(`users/${uid}/tasks/demo-task-${n}`);
+      if (!(await ref.get()).exists) await ref.set({courseId:'cs101',title:['Read chapter','Review notes','Practice problems'][n-1],
+        minutes:[30,45,45][n-1],dueAt:require('firebase-admin/firestore').Timestamp.fromMillis(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+n,21)),
+        completed:false,updatedAt:FieldValue.serverTimestamp()});
+    }
+  }
   console.log('Local demo ready. Accounts: student1@example.com through student3@example.com.');
   console.log('Local-only password: FocusDemo123! Student 1 can publish simulated occupancy.');
 }

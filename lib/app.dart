@@ -5,6 +5,7 @@ import 'auth/auth_screens.dart';
 import 'home/home_screen.dart';
 import 'access/campus_gate.dart';
 import 'backend/app_backend.dart';
+import 'services/live_services.dart';
 
 class FocusNFlowApp extends StatelessWidget {
   const FocusNFlowApp({
@@ -17,23 +18,28 @@ class FocusNFlowApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'FocusNFlow',
-      builder: AppBackend.local
-          ? (context, child) => Banner(
-              message: 'LOCAL DEMO',
-              location: BannerLocation.topEnd,
-              child: child!,
-            )
-          : null,
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
-      home: AuthGate(
-        repository: repository,
-        enforceCampusAccess: enforceCampusAccess,
+    return ValueListenableBuilder<bool>(
+      valueListenable: LiveServices.seasonal,
+      builder: (context, seasonal, child) => MaterialApp(
+        title: 'FocusNFlow',
+        builder: AppBackend.local
+            ? (context, child) => Banner(
+                message: 'LOCAL DEMO',
+                location: BannerLocation.topEnd,
+                child: child!,
+              )
+            : null,
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: seasonal ? Colors.indigo : Colors.teal,
+          ),
+          useMaterial3: true,
+        ),
+        home: AuthGate(
+          repository: repository,
+          enforceCampusAccess: enforceCampusAccess,
+        ),
       ),
     );
   }
