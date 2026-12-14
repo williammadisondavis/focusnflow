@@ -1,5 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
+import '../backend/app_backend.dart';
+
 import 'package:flutter/services.dart';
 
 import '../auth/auth_repository.dart';
@@ -30,7 +33,7 @@ class _CampusGateState extends State<CampusGate> {
     if (domain == 'gsu.edu' || domain == 'student.gsu.edu') {
       return true;
     }
-    final document = await FirebaseFirestore.instance
+    final document = await AppBackend.firestore
         .collection('campusAccess')
         .doc(account.uid)
         .get(const GetOptions(source: Source.server))

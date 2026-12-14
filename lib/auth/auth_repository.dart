@@ -93,6 +93,11 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithGoogle() => _run(() async {
+    if (const bool.fromEnvironment('USE_FIREBASE_EMULATORS')) {
+      throw const AuthFailure(
+        'Local demo uses email sign in. Use the live app for Google sign in.',
+      );
+    }
     final google = GoogleSignIn.instance;
     await (_googleInitialization ??= google.initialize());
     final account = await google.authenticate();

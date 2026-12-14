@@ -1,10 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'auth/auth_repository.dart';
-import 'firebase_options.dart';
+import 'backend/app_backend.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,12 +19,8 @@ class _FirebaseStartupState extends State<FirebaseStartup> {
   late Future<AuthRepository> _startup = _initialize();
 
   Future<AuthRepository> _initialize() async {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-    }
-    return FirebaseAuthRepository(FirebaseAuth.instance);
+    await AppBackend.initialize();
+    return FirebaseAuthRepository(AppBackend.auth);
   }
 
   @override

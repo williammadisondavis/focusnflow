@@ -1,0 +1,5 @@
+All 11 Flutter tests passed.
+All 3 group backend tests passed.
+The room list and demo floor plan loaded.
+Group creation, joining, full-group rejection and owner removal worked.
+Rooms and groups were tested locally. Live deployment is still pending.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../backend/app_backend.dart';
 import 'preferences.dart';
 
 class PreferencesScreen extends StatefulWidget {
@@ -16,12 +17,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   final _name = TextEditingController();
   final _courses = <String>{};
   final _days = {for (final day in weekdays) day: const DayAvailability()};
-  late final DocumentReference<Map<String, dynamic>> _document =
-      FirebaseFirestore.instance
-          .collection('users')
-          .doc(widget.uid)
-          .collection('private')
-          .doc('preferences');
+  late final DocumentReference<Map<String, dynamic>> _document = AppBackend
+      .firestore
+      .collection('users')
+      .doc(widget.uid)
+      .collection('private')
+      .doc('preferences');
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _subscription;
   String _timezone = 'America/New_York';
   bool _share = false;

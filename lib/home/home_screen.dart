@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../auth/auth_repository.dart';
+import '../backend/app_backend.dart';
 import '../profile/preferences_screen.dart';
+import '../rooms/rooms_screen.dart';
+import '../groups/groups_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -10,29 +13,20 @@ class HomeScreen extends StatefulWidget {
     required this.account,
     this.enablePreferences = false,
   });
-  final bool enablePreferences;
   final AuthRepository repository;
   final AuthAccount account;
+  final bool enablePreferences;
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-  bool _signingOut = false;
+  bool _busy = false;
   String? _error;
-  static const _titles = ['Home', 'Rooms', 'Groups', 'Planner', 'Profile'];
-  static const _descriptions = [
-    'Find a room, organize a study group, and plan your next session.',
-    'Discover rooms by capacity and amenities. Occupancy will use a clearly labeled simulated campus feed.',
-    'Create course groups, chat with members, schedule sessions, and share a focus timer.',
-    'Plan study tasks around deadlines and availability, with reasons for each recommendation.',
-    'Manage your account, courses, availability, and profile image.',
-  ];
-
   Future<void> _signOut() async {
     setState(() {
-      _signingOut = true;
+      _busy = true;
       _error = null;
     });
     try {
@@ -40,13 +34,13 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error = 'Unable to sign out. Please try again.';
+          _error = 'Unable to sign out. Please retry.';
         });
       }
     } finally {
       if (mounted) {
         setState(() {
-          _signingOut = false;
+          _busy = false;
         });
       }
     }
@@ -54,53 +48,75 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('FocusNFlow')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              _titles[_selectedIndex],
-              style: Theme.of(context).textTheme.headlineMedium,
+    Widget body;
+    if (widget.enablePreferences && _selectedIndex == 1) {
+      body = RoomsScreen(uid: widget.account.uid);
+    } else if (widget.enablePreferences && _selectedIndex == 2) {
+      body = GroupsScreen(uid: widget.account.uid);
+    } else {
+      final title = [
+        'Home',
+        'Rooms',
+        'Groups',
+        'Planner',
+        'Profile',
+      ][_selectedIndex];
+      body = ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(title, style: Theme.of(context).textTheme.headlineMedium),
+          const SizedBox(height: 16),
+          if (_selectedIndex == 0) ...[
+            const Text(
+              'Find a room, organize a study group, and plan your next session.',
             ),
             const SizedBox(height: 16),
-            Text(_descriptions[_selectedIndex]),
-            const SizedBox(height: 24),
-            if (_selectedIndex == 4) ...[
-              Text('Email: ${widget.account.email}'),
-              const Text('Email verified'),
-              if (widget.enablePreferences) ...[
-                const Text('Campus or administrator-approved demo access'),
-                OutlinedButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) =>
-                          PreferencesScreen(uid: widget.account.uid),
-                    ),
+            const Text(
+              'Rooms: filter the demo floor plan and inspect occupancy reports.',
+            ),
+            const Text(
+              'Groups: create or join a group for one of your saved courses.',
+            ),
+            const Text('Profile: edit courses and weekly availability.'),
+          ],
+          if (_selectedIndex == 3)
+            const Text('The study planner is coming in a later milestone.'),
+          if (_selectedIndex == 4) ...[
+            Text('Email: ${widget.account.email}'),
+            const Text('Email verified'),
+            if (widget.enablePreferences)
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) =>
+                        PreferencesScreen(uid: widget.account.uid),
                   ),
-                  child: const Text('Edit study preferences'),
                 ),
-              ],
-              const SizedBox(height: 16),
-              if (_error != null) Text(_error!),
-              FilledButton(
-                onPressed: _signingOut ? null : _signOut,
-                child: Text(_signingOut ? 'Signing out...' : 'Sign out'),
+                child: const Text('Edit study preferences'),
               ),
-            ],
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  'Development preview\n\nAuthentication is connected. '
-                  'Campus access and private preferences are connected. Room, group, and planner features are still being built.',
-                ),
-              ),
+            if (_error != null) Text(_error!),
+            FilledButton(
+              onPressed: _busy ? null : _signOut,
+              child: const Text('Sign out'),
             ),
           ],
-        ),
-      ),
+          const SizedBox(height: 24),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                AppBackend.local
+                    ? 'Local demo: separate accounts and data. Room occupancy is simulated.'
+                    : 'Room occupancy is simulated. The shared study backend is being tested locally before deployment.',
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('FocusNFlow')),
+      body: SafeArea(child: body),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) => setState(() {

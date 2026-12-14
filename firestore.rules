@@ -49,6 +49,31 @@ service cloud.firestore {
       allow delete: if campus() && request.auth.uid == uid;
       allow list: if false;
     }
+    function memberOf(groupId) {
+      return campus() && exists(/databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid));
+    }
+    match /courses/{courseId} {
+      allow read: if campus();
+      allow write: if false;
+    }
+    match /rooms/{roomId} {
+      allow read: if campus();
+      allow write: if false;
+      match /status/{statusId} {
+        allow read: if campus();
+        allow write: if false;
+      }
+    }
+    match /groups/{groupId} {
+      allow read: if campus();
+      allow write: if false;
+      match /members/{uid} {
+        allow get: if campus() && (uid == request.auth.uid || memberOf(groupId));
+        allow list: if memberOf(groupId);
+        allow write: if false;
+      }
+    }
+
     // Features not yet delivered remain inaccessible to clients.
     match /{document=**} {
       allow read, write: if false;

@@ -4,6 +4,7 @@ import 'auth/auth_repository.dart';
 import 'auth/auth_screens.dart';
 import 'home/home_screen.dart';
 import 'access/campus_gate.dart';
+import 'backend/app_backend.dart';
 
 class FocusNFlowApp extends StatelessWidget {
   const FocusNFlowApp({
@@ -18,6 +19,13 @@ class FocusNFlowApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'FocusNFlow',
+      builder: AppBackend.local
+          ? (context, child) => Banner(
+              message: 'LOCAL DEMO',
+              location: BannerLocation.topEnd,
+              child: child!,
+            )
+          : null,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
