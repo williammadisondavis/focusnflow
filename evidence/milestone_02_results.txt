@@ -1,0 +1,5 @@
+No issues from flutter analyze.
+All 9 Flutter tests passed.
+All 6 Firestore rules tests passed.
+Preferences stayed saved after reopening the page.
+npm reported 5 high-severity issues in the test dependencies. Review is still pending.
