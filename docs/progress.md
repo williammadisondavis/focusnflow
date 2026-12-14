@@ -27,3 +27,6 @@ Push milestones as tested work becomes ready. Do not backdate entries or
 claim that current work establishes earlier milestone delivery.
 
 Verified: navigation analysis and widget test passed. Android debug build installed and ran. William confirmed all five tabs work.
+
+## Authentication verified; preferences package supplied
+William confirmed email verification, sign out, password sign in and Google sign in on Android. Six auth widget tests passed. Preferences and campus authorization tests are pending.

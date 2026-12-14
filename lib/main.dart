@@ -1,99 +1,73 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const FocusNFlowApp());
+import 'app.dart';
+import 'auth/auth_repository.dart';
+import 'firebase_options.dart';
 
-class FocusNFlowApp extends StatelessWidget {
-  const FocusNFlowApp({super.key});
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const FirebaseStartup());
+}
 
+class FirebaseStartup extends StatefulWidget {
+  const FirebaseStartup({super.key});
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'FocusNFlow',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
-      home: const HomeScreen(),
-    );
+  State<FirebaseStartup> createState() => _FirebaseStartupState();
+}
+
+class _FirebaseStartupState extends State<FirebaseStartup> {
+  late Future<AuthRepository> _startup = _initialize();
+
+  Future<AuthRepository> _initialize() async {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+    return FirebaseAuthRepository(FirebaseAuth.instance);
   }
-}
-
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
-
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
-
-  static const _titles = ['Home', 'Rooms', 'Groups', 'Planner', 'Profile'];
-  static const _descriptions = [
-    'Find a room, organize a study group, and plan your next session.',
-    'Discover rooms by capacity and amenities. Occupancy will use a '
-        'clearly labeled simulated campus feed.',
-    'Create course groups, chat with members, schedule sessions, '
-        'and share a focus timer.',
-    'Plan study tasks around deadlines and availability, with reasons '
-        'for each recommendation.',
-    'Manage your account, courses, availability, and profile image.',
-  ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('FocusNFlow')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              _titles[_selectedIndex],
-              style: Theme.of(context).textTheme.headlineMedium,
+    return FutureBuilder<AuthRepository>(
+      future: _startup,
+      builder: (context, snapshot) {
+        if (snapshot.hasData) {
+          return FocusNFlowApp(
+            repository: snapshot.data!,
+            enforceCampusAccess: true,
+          );
+        }
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: Scaffold(
+            body: Center(
+              child: snapshot.hasError
+                  ? Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Firebase could not start. Check the app configuration and connection.',
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: () => setState(() {
+                              _startup = _initialize();
+                            }),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : const CircularProgressIndicator(),
             ),
-            const SizedBox(height: 16),
-            Text(_descriptions[_selectedIndex]),
-            const SizedBox(height: 24),
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  'Development preview\n\n'
-                  'Navigation is ready. Firebase services and study '
-                  'features are not connected yet.',
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(
-            icon: Icon(Icons.meeting_room_outlined),
-            label: 'Rooms',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.groups_outlined),
-            label: 'Groups',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            label: 'Planner',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

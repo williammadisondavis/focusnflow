@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function campus() {
+      return verified() && (
+        request.auth.token.email.lower().matches('^[^@]+@(student[.])?gsu[.]edu$') ||
+        (exists(/databases/$(database)/documents/campusAccess/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/campusAccess/$(request.auth.uid)).data.approved == true)
+      );
+    }
+    function validDay(day) {
+      return day is map && day.keys().hasAll(['enabled', 'startMinute', 'endMinute']) &&
+        day.keys().hasOnly(['enabled', 'startMinute', 'endMinute']) &&
+        day.enabled is bool && day.startMinute is int && day.endMinute is int &&
+        day.startMinute >= 0 && day.startMinute < 1440 &&
+        day.endMinute > day.startMinute && day.endMinute <= 1440;
+    }
+    function validPreferences(data) {
+      return data.keys().hasAll(['schemaVersion', 'displayName', 'courseIds', 'availability',
+          'timezone', 'shareContactWithMembers', 'updatedAt']) &&
+        data.keys().hasOnly(['schemaVersion', 'displayName', 'courseIds', 'availability',
+          'timezone', 'shareContactWithMembers', 'updatedAt']) &&
+        data.schemaVersion == 1 && data.displayName is string &&
+        data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.displayName.matches('.*[^ ].*') &&
+        data.courseIds is list && data.courseIds.size() <= 3 &&
+        data.courseIds.hasOnly(['cs101', 'cs201', 'cs301']) &&
+        data.courseIds.toSet().size() == data.courseIds.size() &&
+        data.availability is map &&
+        data.availability.keys().hasAll(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) &&
+        data.availability.keys().hasOnly(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) &&
+        validDay(data.availability.mon) && validDay(data.availability.tue) &&
+        validDay(data.availability.wed) && validDay(data.availability.thu) &&
+        validDay(data.availability.fri) && validDay(data.availability.sat) &&
+        validDay(data.availability.sun) &&
+        data.timezone in ['America/New_York', 'UTC'] &&
+        data.shareContactWithMembers is bool && data.updatedAt == request.time;
+    }
+    match /campusAccess/{uid} {
+      allow get: if verified() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    match /users/{uid}/private/preferences {
+      allow get: if campus() && request.auth.uid == uid;
+      allow create, update: if campus() && request.auth.uid == uid && validPreferences(request.resource.data);
+      allow delete: if campus() && request.auth.uid == uid;
+      allow list: if false;
+    }
+    // Features not yet delivered remain inaccessible to clients.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

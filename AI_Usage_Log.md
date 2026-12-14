@@ -19,3 +19,6 @@
   recording them as completed work.
 
 Navigation verification completed: analysis and widget test passed; William confirmed all five tabs work on Android. Suggestions accepted for this foundation.
+
+## Authentication verified; preferences package supplied
+Authentication suggestions were accepted after device checks. Analyzer brace suggestions were applied locally. New AI-assisted code: private preferences, campus/demo access, Firestore rules and tests. Review and verification pending for this update. No credentials were required to generate it.

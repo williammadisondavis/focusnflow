@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "308418412319",
+    "project_id": "focusnflow-42310",
+    "storage_bucket": "focusnflow-42310.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:308418412319:android:8e5e0f3d191c75e34afa2a",
+        "android_client_info": {
+          "package_name": "com.williamdavis.focusnflow"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "308418412319-03pve5c3jtp1mn8n8uim7c5ou4jna275.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.williamdavis.focusnflow",
+            "certificate_hash": "b887d21d446f33ffc03b7acd090f0da8a8efb53e"
+          }
+        },
+        {
+          "client_id": "308418412319-870ddgbqhgdgh4rthrc3rib0ll1uthp7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCeYT4pe522KM0CYwJlok2GdCXVTkWdb-U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "308418412319-870ddgbqhgdgh4rthrc3rib0ll1uthp7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
